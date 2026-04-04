@@ -1,11 +1,25 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useFinanceStore } from '../store/useFinanceStore';
-import { Plus, User, ShieldAlert, X } from 'lucide-react';
+import { Plus, User, ShieldAlert, X, Sun, Moon, ChevronDown } from 'lucide-react';
 
 const Header = () => {
-  const { role, setRole, addTransaction } = useFinanceStore();
+  const { role, setRole, addTransaction, theme, toggleTheme } = useFinanceStore();
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isRoleOpen, setIsRoleOpen] = useState(false);
+  const roleDropdownRef = useRef(null);
+  
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (roleDropdownRef.current && !roleDropdownRef.current.contains(event.target)) {
+        setIsRoleOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
   const [txForm, setTxForm] = useState({ description: '', amount: '', category: '', type: 'expense', date: new Date().toISOString().split('T')[0] });
+
 
   const handleAdd = (e) => {
     e.preventDefault();
@@ -31,6 +45,14 @@ const Header = () => {
           </span>
         )}
 
+        <button
+          onClick={toggleTheme}
+          className="p-2 text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200 transition-colors rounded-full hover:bg-gray-100 dark:hover:bg-gray-700"
+          aria-label="Toggle Dark Mode"
+        >
+          {theme === 'dark' ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+        </button>
+
         {role === 'admin' && (
           <button
             onClick={() => setIsModalOpen(true)}
@@ -41,16 +63,31 @@ const Header = () => {
           </button>
         )}
 
-        <div className="relative flex items-center bg-gray-100 dark:bg-gray-700 rounded-lg p-1 border border-gray-200 dark:border-gray-600">
-          <User className="w-4 h-4 text-gray-500 dark:text-gray-400 ml-2" />
-          <select
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-            className="appearance-none bg-transparent border-none text-sm font-medium text-gray-700 dark:text-gray-200 py-1 pl-2 pr-6 focus:ring-0 cursor-pointer focus:outline-none"
+        <div className="relative" ref={roleDropdownRef}>
+          <button
+            onClick={() => setIsRoleOpen(!isRoleOpen)}
+            className="relative flex items-center bg-gray-100 dark:bg-gray-700/50 rounded-lg p-1 border border-gray-200 dark:border-gray-600 hover:bg-gray-200 dark:hover:bg-gray-600 transition-colors w-28 h-8"
           >
-            <option value="admin">Admin</option>
-            <option value="viewer">Viewer</option>
-          </select>
+            <User className="w-4 h-4 text-gray-500 dark:text-gray-400 ml-1" />
+            <span className="flex-1 text-sm font-medium text-gray-700 dark:text-gray-200 text-left px-2 capitalize">
+              {role}
+            </span>
+            <ChevronDown className={`w-4 h-4 text-gray-500 dark:text-gray-400 mr-1 transition-transform ${isRoleOpen ? 'rotate-180' : ''}`} />
+          </button>
+          
+          {isRoleOpen && (
+            <div className="absolute right-0 mt-1 w-full bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-100 dark:border-gray-700 py-1 z-50">
+              {['admin', 'viewer'].map((opt) => (
+                <button
+                  key={opt}
+                  className={`w-full text-left px-3 py-1.5 text-sm font-medium transition-colors hover:bg-gray-50 dark:hover:bg-gray-700/50 capitalize ${role === opt ? 'text-blue-600 dark:text-blue-400 bg-blue-50/50 dark:bg-blue-900/20' : 'text-gray-700 dark:text-gray-200'}`}
+                  onClick={() => { setRole(opt); setIsRoleOpen(false); }}
+                >
+                  {opt}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 

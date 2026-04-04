@@ -1,12 +1,10 @@
 import React from 'react';
-import { LayoutDashboard, List, Settings, PieChart, Activity } from 'lucide-react';
+import { LayoutDashboard, List, Activity } from 'lucide-react';
 
 const Sidebar = ({ activeTab, setActiveTab }) => {
   const navItems = [
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'transactions', label: 'Transactions', icon: List },
-    { id: 'reports', label: 'Reports', icon: PieChart },
-    { id: 'settings', label: 'Settings', icon: Settings },
   ];
 
   return (
@@ -35,13 +33,6 @@ const Sidebar = ({ activeTab, setActiveTab }) => {
           );
         })}
       </nav>
-      <div className="p-4 border-t border-gray-200 dark:border-gray-800 shrink-0">
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 rounded-xl p-4 text-white">
-          <h4 className="text-sm font-semibold mb-1">Pro Plan</h4>
-          <p className="text-xs text-blue-100 mb-3">Unlock advanced features.</p>
-          <button className="w-full bg-white text-blue-600 text-xs font-bold py-2 rounded-lg shadow-sm hover:bg-gray-50 transition-colors">Upgrade</button>
-        </div>
-      </div>
     </aside>
   );
 };

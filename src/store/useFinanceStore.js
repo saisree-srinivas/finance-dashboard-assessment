@@ -20,6 +20,7 @@ const initialTransactions = [
 
 export const useFinanceStore = create((set, get) => ({
   role: 'admin', // default role
+  theme: 'light', // default theme
   transactions: initialTransactions,
 
   addTransaction: (transaction) => {
@@ -39,5 +40,32 @@ export const useFinanceStore = create((set, get) => ({
     }
   },
 
+  editTransaction: (updatedTransaction) => {
+    const { role } = get();
+    if (role === 'admin') {
+      set((state) => ({
+        transactions: state.transactions.map((t) => 
+          t.id === updatedTransaction.id ? updatedTransaction : t
+        ),
+      }));
+    } else {
+      console.warn("Unauthorized: Only admins can edit transactions.");
+    }
+  },
+
   setRole: (role) => set({ role }),
+
+  setTheme: (theme) => {
+    set({ theme });
+    if (theme === 'dark') {
+      document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+    }
+  },
+
+  toggleTheme: () => {
+    const { theme, setTheme } = get();
+    setTheme(theme === 'light' ? 'dark' : 'light');
+  },
 }));
